@@ -1,0 +1,185 @@
+# =============================================================================
+# CCTV Command Center Pro - .gitignore
+# =============================================================================
+
+# ============================================
+# DEPENDENCIAS
+# ============================================
+node_modules/
+venv/
+env/
+ENV/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ============================================
+# ENTORNO
+# ============================================
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ============================================
+# LOGS
+# ============================================
+*.log
+logs/
+log/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================================
+# BUILD
+# ============================================
+dist/
+build/
+*.egg-info/
+.eggs/
+*.manifest
+*.spec
+
+# ============================================
+# TESTING
+# ============================================
+.coverage
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+.hypothesis/
+
+# ============================================
+# IDE
+# ============================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# ============================================
+# DATOS Y MODELOS
+# ============================================
+*.db
+*.sqlite
+*.sqlite3
+data/
+datasets/
+models/*.weights
+models/*.pt
+models/*.pth
+models/*.onnx
+*.caffemodel
+*.prototxt
+!models/.gitkeep
+
+# ============================================
+# GRABACIONES Y MEDIOS
+# ============================================
+recordings/
+thumbnails/
+exports/
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.jpg
+*.jpeg
+*.png
+!docs/screenshots/*.png
+
+# ============================================
+# CERTIFICADOS SSL
+# ============================================
+*.pem
+*.key
+*.crt
+*.csr
+ssl/
+certs/
+
+# ============================================
+# DOCKER
+# ============================================
+.dockerignore
+Dockerfile.*
+!docker/Dockerfile.*
+docker-compose.override.yml
+
+# ============================================
+# KUBERNETES
+# ============================================
+*.yaml
+*.yml
+!k8s/*.yaml
+!k8s/*.yml
+!docker/*.yml
+!docker/*.yaml
+!/.github/workflows/*.yml
+
+# ============================================
+# BACKUPS
+# ============================================
+*.tar.gz
+*.zip
+*.rar
+backups/
+backup/
+
+# ============================================
+# TEMPORALES
+# ============================================
+tmp/
+temp/
+*.tmp
+*.temp
+.cache/
+
+# ============================================
+# SISTEMA
+# ============================================
+Thumbs.db
+.DS_Store
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================
+# DOCUMENTACIÓN GENERADA
+# ============================================
+site/
+docs/_build/
+docs/api/
+
+# ============================================
+# HERRAMIENTAS
+# ============================================
+.eslintcache
+.stylelintcache
+.parcel-cache
+.next/
+.nuxt/
+.vuepress/dist
+.serverless/
+.fusebox/
+.dynamodb/
+.tern-port
+
+# ============================================
+# SEGURIDAD
+# ============================================
+secrets/
+secrets.json
+credentials.json
+*.secret

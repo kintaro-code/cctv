@@ -1,0 +1,86 @@
+# CCTV Command Center Pro - Dependencias Python
+# Backend API y Servicios
+
+# Framework Web
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-socketio==5.11.0
+websockets==12.0
+
+# Base de Datos
+sqlalchemy==2.0.25
+psycopg2-binary==2.9.9
+alembic==1.13.1
+redis==5.0.1
+
+# Autenticación y Seguridad
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.6
+pyjwt==2.8.0
+
+# Validación de Datos
+pydantic==2.5.3
+pydantic-settings==2.1.0
+email-validator==2.1.0
+
+# Procesamiento de Video y Audio
+opencv-python==4.9.0.80
+opencv-contrib-python==4.9.0.80
+ffmpeg-python==0.2.0
+pillow==10.2.0
+imageio==2.33.1
+imageio-ffmpeg==0.4.9
+
+# IA y Machine Learning
+torch==2.1.2
+torchvision==0.16.2
+torchaudio==2.1.2
+transformers==4.36.2
+sentence-transformers==2.2.2
+easyocr==1.7.1
+ultralytics==8.1.2
+deepface==0.0.81
+facenet-pytorch==2.5.3
+scikit-learn==1.4.0
+scipy==1.12.0
+numpy==1.26.3
+
+# Voz y NLP
+SpeechRecognition==3.10.1
+pyttsx3==2.90
+gTTS==2.5.0
+pydub==0.25.1
+webrtcvad==2.0.10
+openai-whisper==20231117
+langdetect==1.0.9
+googletrans==4.0.0rc1
+
+# Procesamiento Asíncrono
+aiofiles==23.2.1
+aiohttp==3.9.1
+aioredis==2.0.1
+celery==5.3.6
+
+# Utilidades
+requests==2.31.0
+httpx==0.26.0
+python-dateutil==2.8.2
+pytz==2023.3
+schedule==1.2.1
+psutil==5.9.8
+tqdm==4.66.1
+python-dotenv==1.0.0
+
+# Geolocalización y Mapas
+geopy==2.4.1
+folium==0.15.1
+
+# Logging y Monitoreo
+structlog==24.1.0
+sentry-sdk==1.40.0
+
+# Testing
+pytest==8.0.0
+pytest-asyncio==0.23.4
+httpx==0.26.0

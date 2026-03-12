@@ -1,0 +1,257 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ============================================
+  # PREPARE RELEASE
+  # ============================================
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
+      changelog: ${{ steps.changelog.outputs.changelog }}
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Get version
+      id: get_version
+      run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+    - name: Generate changelog
+      id: changelog
+      run: |
+        echo "changelog<<EOF" >> $GITHUB_OUTPUT
+        git log --pretty=format:"- %s (%h)" $(git describe --tags --abbrev=0 HEAD~1)..HEAD >> $GITHUB_OUTPUT
+        echo "" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+
+  # ============================================
+  # BUILD PACKAGES
+  # ============================================
+  build-packages:
+    runs-on: ubuntu-latest
+    needs: prepare
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: amd64
+            pkg_type: deb
+          - os: ubuntu-24.04
+            arch: amd64
+            pkg_type: deb
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build .deb package
+      run: |
+        mkdir -p cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}/DEBIAN
+        mkdir -p cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}/opt/cctv-system
+        
+        # Crear control file
+        cat > cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}/DEBIAN/control << EOF
+        Package: cctv-command-center
+        Version: ${{ needs.prepare.outputs.version }}
+        Section: video
+        Priority: optional
+        Architecture: ${{ matrix.arch }}
+        Depends: docker.io, docker-compose, curl
+        Maintainer: CCTV Command Center Team <support@cctv-command.center>
+        Description: Sistema profesional de monitoreo CCTV con IA
+         CCTV Command Center Pro es un sistema completo de monitoreo
+         con reconocimiento facial, lectura de placas, detección de
+         armas y agente de IA con voz.
+        EOF
+        
+        # Copiar archivos
+        cp -r backend ai-agent docker scripts config cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}/opt/cctv-system/
+        
+        # Crear scripts postinst
+        cat > cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}/DEBIAN/postinst << 'EOF'
+        #!/bin/bash
+        set -e
+        
+        # Crear usuario
+        id -u cctv &>/dev/null || useradd -r -s /bin/false -d /opt/cctv-system cctv
+        
+        # Configurar permisos
+        chown -R cctv:cctv /opt/cctv-system
+        
+        # Iniciar servicios
+        cd /opt/cctv-system/docker
+        docker-compose up -d
+        
+        echo "CCTV Command Center Pro instalado correctamente"
+        echo "Accede a: http://localhost"
+        echo "Usuario: admin"
+        echo "Contraseña: admin123"
+        EOF
+        chmod 755 cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}/DEBIAN/postinst
+        
+        # Construir paquete
+        dpkg-deb --build cctv-command-center_${{ needs.prepare.outputs.version }}_${{ matrix.arch }}
+
+    - name: Upload package artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: cctv-command-center-${{ matrix.os }}
+        path: cctv-command-center_*.deb
+
+  # ============================================
+  # BUILD DOCKER IMAGES
+  # ============================================
+  build-docker:
+    runs-on: ubuntu-latest
+    needs: prepare
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Log in to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: |
+          ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend
+          ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend
+        tags: |
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=semver,pattern={{major}}
+          type=raw,value=latest
+
+    # Build and push backend
+    - name: Build backend
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./docker/Dockerfile.backend
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        platforms: linux/amd64,linux/arm64
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+    # Build and push frontend
+    - name: Build frontend
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./docker/Dockerfile.frontend
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        platforms: linux/amd64,linux/arm64
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+  # ============================================
+  # CREATE GITHUB RELEASE
+  # ============================================
+  create-release:
+    runs-on: ubuntu-latest
+    needs: [prepare, build-packages, build-docker]
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        name: CCTV Command Center Pro v${{ needs.prepare.outputs.version }}
+        body: |
+          ## 🎥 CCTV Command Center Pro v${{ needs.prepare.outputs.version }}
+          
+          ### 🚀 Instalación Rápida
+          
+          **Docker Compose (Recomendado):**
+          ```bash
+          curl -O https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/docker-compose.yml
+          docker-compose up -d
+          ```
+          
+          **Ubuntu/Debian (.deb):**
+          ```bash
+          wget https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/cctv-command-center_${{ needs.prepare.outputs.version }}_amd64.deb
+          sudo dpkg -i cctv-command-center_${{ needs.prepare.outputs.version }}_amd64.deb
+          ```
+          
+          **Script de instalación:**
+          ```bash
+          curl -fsSL https://github.com/${{ github.repository }}/releases/download/v${{ needs.prepare.outputs.version }}/install.sh | sudo bash
+          ```
+          
+          ### 🐳 Imágenes Docker
+          ```bash
+          # Backend
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:v${{ needs.prepare.outputs.version }}
+          
+          # Frontend
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend:v${{ needs.prepare.outputs.version }}
+          ```
+          
+          ### 📝 Cambios
+          ${{ needs.prepare.outputs.changelog }}
+          
+          ### 📚 Documentación
+          - [Documentación completa](https://docs.cctv-command.center)
+          - [Guía de instalación](https://docs.cctv-command.center/installation)
+          - [API Reference](https://docs.cctv-command.center/api)
+          
+          ### ⚠️ Notas
+          - Usuario por defecto: `admin`
+          - Contraseña por defecto: `admin123`
+          - **Cambie la contraseña después del primer inicio de sesión**
+        files: |
+          cctv-command-center-*/cctv-command-center_*.deb
+          scripts/install.sh
+          docker/docker-compose.yml
+          docker/.env.example
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ============================================
+  # UPDATE LATEST TAG
+  # ============================================
+  update-latest:
+    runs-on: ubuntu-latest
+    needs: create-release
+    steps:
+    - name: Update Docker Hub Description
+      uses: peter-evans/dockerhub-description@v4
+      with:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        readme-filepath: ./README.md

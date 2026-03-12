@@ -1,0 +1,671 @@
+/* CCTV Command Center Pro - Estilos Personalizados */
+
+/* Variables CSS personalizadas */
+:root {
+  --cctv-primary: #3b82f6;
+  --cctv-secondary: #8b5cf6;
+  --cctv-success: #10b981;
+  --cctv-warning: #f59e0b;
+  --cctv-danger: #ef4444;
+  --cctv-info: #06b6d4;
+  
+  /* Colores de estado de cámaras */
+  --camera-online: #10b981;
+  --camera-offline: #ef4444;
+  --camera-recording: #ef4444;
+  
+  /* Colores de severidad de alertas */
+  --alert-critical: #dc2626;
+  --alert-high: #ea580c;
+  --alert-medium: #ca8a04;
+  --alert-low: #2563eb;
+}
+
+/* Estilos del Video Wall */
+.video-wall-container {
+  display: grid;
+  gap: 2px;
+  background: #000;
+  height: 100%;
+  width: 100%;
+}
+
+.video-cell {
+  position: relative;
+  background: #111;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.video-cell:hover {
+  border-color: #3b82f6;
+}
+
+.video-cell.selected {
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.video-cell.recording::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--camera-recording);
+  border-radius: 50%;
+  animation: pulse-recording 1s infinite;
+}
+
+@keyframes pulse-recording {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Overlay de información de cámara */
+.camera-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.camera-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.camera-status-badge.online {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.camera-status-badge.offline {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Controles de PTZ */
+.ptz-controls {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.video-cell:hover .ptz-controls {
+  opacity: 1;
+}
+
+/* Panel de alertas */
+.alert-card {
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.alert-card:hover {
+  transform: translateX(4px);
+}
+
+.alert-card.critical {
+  border-left-color: var(--alert-critical);
+  animation: alert-pulse 2s infinite;
+}
+
+.alert-card.high {
+  border-left-color: var(--alert-high);
+}
+
+.alert-card.medium {
+  border-left-color: var(--alert-medium);
+}
+
+.alert-card.low {
+  border-left-color: var(--alert-low);
+}
+
+@keyframes alert-pulse {
+  0%, 100% { 
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+  }
+  50% { 
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0);
+  }
+}
+
+/* Timeline de grabaciones */
+.timeline-container {
+  position: relative;
+  height: 60px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.timeline-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+  opacity: 0.3;
+}
+
+.timeline-cursor {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #fff;
+  pointer-events: none;
+}
+
+.timeline-event {
+  position: absolute;
+  top: 4px;
+  width: 4px;
+  height: calc(100% - 8px);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.timeline-event.motion { background: #f59e0b; }
+.timeline-event.face { background: #8b5cf6; }
+.timeline-event.plate { background: #10b981; }
+.timeline-event.alarm { background: #ef4444; }
+
+/* Mapa de trazabilidad */
+.route-map-container {
+  position: relative;
+  background: #0a0a0a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.route-point {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: #3b82f6;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.route-point:hover {
+  transform: scale(1.2);
+  z-index: 10;
+}
+
+.route-line {
+  stroke: #3b82f6;
+  stroke-width: 3;
+  stroke-dasharray: 5, 5;
+  animation: dash 20s linear infinite;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Agente de IA con Voz */
+.ai-agent-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+}
+
+.ai-agent-header {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ai-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.ai-avatar.listening {
+  animation: ai-pulse 1.5s infinite;
+}
+
+@keyframes ai-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 15px rgba(102, 126, 234, 0);
+  }
+}
+
+.wave-animation {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+}
+
+.wave-bar {
+  width: 3px;
+  background: linear-gradient(to top, #667eea, #764ba2);
+  border-radius: 2px;
+  animation: wave 1s ease-in-out infinite;
+}
+
+.wave-bar:nth-child(1) { animation-delay: 0s; height: 8px; }
+.wave-bar:nth-child(2) { animation-delay: 0.1s; height: 16px; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; height: 12px; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; height: 20px; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; height: 10px; }
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+
+/* Panel de control de alarmas */
+.alarm-control-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.siren-card {
+  position: relative;
+  padding: 20px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+  border: 1px solid #333;
+  transition: all 0.3s ease;
+}
+
+.siren-card.active {
+  border-color: #ef4444;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+  animation: siren-glow 1s infinite;
+}
+
+@keyframes siren-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(239, 68, 68, 0.6); }
+}
+
+.siren-indicator {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #333;
+  transition: all 0.3s;
+}
+
+.siren-indicator.on {
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+  animation: siren-blink 0.5s infinite;
+}
+
+@keyframes siren-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Búsqueda inteligente */
+.smart-search-container {
+  position: relative;
+}
+
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  padding: 8px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  z-index: 50;
+}
+
+.search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 16px;
+  font-size: 12px;
+  color: #3b82f6;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.search-chip:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* Reconocimiento facial */
+.face-recognition-overlay {
+  position: absolute;
+  border: 2px solid #8b5cf6;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.face-recognition-overlay::after {
+  content: attr(data-name);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 2px 8px;
+  background: #8b5cf6;
+  color: #fff;
+  font-size: 10px;
+  border-radius: 4px 4px 0 0;
+  white-space: nowrap;
+}
+
+.face-recognition-overlay.unknown {
+  border-color: #f59e0b;
+}
+
+.face-recognition-overlay.unknown::after {
+  background: #f59e0b;
+  content: 'Desconocido';
+}
+
+/* LPR - Reconocimiento de placas */
+.plate-detection-box {
+  position: absolute;
+  border: 2px solid #10b981;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.plate-detection-box::after {
+  content: attr(data-plate);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding: 2px 8px;
+  background: #10b981;
+  color: #fff;
+  font-size: 12px;
+  font-family: monospace;
+  font-weight: bold;
+  border-radius: 0 0 4px 4px;
+  white-space: nowrap;
+}
+
+/* Detección de armas */
+.weapon-detection-box {
+  position: absolute;
+  border: 3px solid #ef4444;
+  border-radius: 4px;
+  animation: weapon-alert 0.5s infinite;
+  pointer-events: none;
+}
+
+.weapon-detection-box::after {
+  content: '⚠ ARMA DETECTADA';
+  position: absolute;
+  top: -24px;
+  left: 0;
+  padding: 4px 12px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  border-radius: 4px 4px 0 0;
+  white-space: nowrap;
+}
+
+@keyframes weapon-alert {
+  0%, 100% { border-color: #ef4444; }
+  50% { border-color: #ff0000; }
+}
+
+/* Análisis de comportamiento */
+.behavior-analysis-overlay {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.behavior-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+
+.behavior-indicator.suspicious {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.behavior-indicator.normal {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+/* Monitor de salud del sistema */
+.health-monitor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.health-card {
+  padding: 16px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+  border: 1px solid #333;
+}
+
+.health-card.good {
+  border-color: #10b981;
+}
+
+.health-card.warning {
+  border-color: #f59e0b;
+}
+
+.health-card.critical {
+  border-color: #ef4444;
+}
+
+.health-value {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.health-value.good { color: #10b981; }
+.health-value.warning { color: #f59e0b; }
+.health-value.critical { color: #ef4444; }
+
+/* Barra de progreso circular */
+.circular-progress {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.circular-progress svg {
+  transform: rotate(-90deg);
+}
+
+.circular-progress-bg {
+  fill: none;
+  stroke: #333;
+  stroke-width: 8;
+}
+
+.circular-progress-bar {
+  fill: none;
+  stroke: #3b82f6;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.circular-progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Modo oscuro mejorado */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background: #0a0a0a;
+  color: #e5e5e5;
+}
+
+/* Animaciones de entrada */
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in-right {
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .video-wall-container {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto !important;
+  }
+  
+  .alarm-control-panel {
+    grid-template-columns: 1fr;
+  }
+  
+  .health-monitor {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Utilidades */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glow-effect {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+/* Tooltips personalizados */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: #000;
+  color: #fff;
+  font-size: 11px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+}
